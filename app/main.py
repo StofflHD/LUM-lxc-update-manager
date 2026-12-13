@@ -479,7 +479,8 @@ async def release_notes(vmid: int):
     src = await s.catalog.source(c["app_script"])
     if not src:
         return out
-    if src.kind == "pihole":  # the notes of the part (Core / Web / FTL) that has the update
+    # bundled apps (Pi-hole's Core/Web/FTL, WGDashboard): notes from the GitHub repo
+    if c["app_kind"] in ("pihole", "wgdashboard") and c["app_repo"]:
         src = AppSource("github", repo=c["app_repo"])
     try:
         notes = await s.catalog.release_notes(src, c["app_installed"], c["app_latest"])

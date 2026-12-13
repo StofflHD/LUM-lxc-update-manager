@@ -160,7 +160,9 @@ class DemoHostClient:
         return self._fake_stream([f"restarting {label} {vmid}", "shutting down …", "starting …", "restart done"])
 
     async def app_info(self, vmid: int, app: str) -> dict[str, str]:
-        # no Pi-hole among the demo guests; the shape of /etc/pihole/versions
+        # no Pi-hole or WGDashboard among the demo guests; the shape of the real output
+        if app == "wgdashboard":
+            return {}
         return {"CORE_VERSION": "v6.1", "WEB_VERSION": "v6.2", "FTL_VERSION": "v6.2.3"}
 
     async def app_version(self, vmid: int, app: str) -> str:

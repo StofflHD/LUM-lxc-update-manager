@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from .apps import PIHOLE_PARTS, AppCatalog, AppSource, normalize
+from .apps import PIHOLE_PARTS, WGDASHBOARD_REPO, AppCatalog, AppSource, normalize
 from .config import Settings
 from . import schedule
 from .db import Database, is_security
@@ -569,6 +569,9 @@ class UpdateService:
         if src.kind == "pihole":
             await self._check_pihole(vmid, script)
             return
+        # a WireGuard container may also run WGDashboard (its own updater, own version)
+        if script == "wireguard" and await self._check_wgdashboard(vmid, script):
+            return
         installed = None
         try:
             if src.kind in ("github", "codeberg", "gitlab", "gh_tag"):
@@ -583,6 +586,23 @@ class UpdateService:
             note = "held back by the community script" + (f": {src.pin_reason}" if src.pin_reason else "")
         self.db.set_app_result(vmid, script, src.label or None, normalize(installed or "") or None, latest,
                                src.kind, src.url or None, note)
+
+    async def _check_wgdashboard(self, vmid: int, script: str) -> bool:
+        """WGDashboard in a WireGuard container: installed version from DashboardConfig.py,
+        latest from its GitHub releases. True when it is there (and recorded), False to
+        fall back to the WireGuard handling (WireGuard itself updates with apt)."""
+        try:
+            info = await self.host.app_info(vmid, "wgdashboard")
+        except (HostCommandError, OSError, ValueError) as err:  # e.g. host script < 14
+            log.debug("WGDashboard in %s: %s", vmid, err)
+            return False
+        installed = normalize(info.get("version", "")) or None
+        if not installed:
+            return False  # WireGuard only, no WGDashboard
+        latest = await self.catalog.latest(AppSource("github", repo=WGDASHBOARD_REPO))
+        self.db.set_app_result(vmid, script, WGDASHBOARD_REPO, installed, latest, "wgdashboard",
+                               f"https://github.com/{WGDASHBOARD_REPO}/releases")
+        return True
 
     async def _check_pihole(self, vmid: int, script: str) -> None:
         """Pi-hole is three parts (Core, Web, FTL) with releases of their own; "pihole -up"

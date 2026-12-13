@@ -28,8 +28,8 @@
 #                             keep = no cleanup; without (LUM < 0.15) = apt autoremove
 #   app-version <vmid> <app>  installed app version (~/.<app>, written by the check_for_* / fetch_and_deploy_* helpers)
 #   pkg-version <vmid> <pip|npm> <package>  installed version of a pip / npm package
-#   app-info <vmid> <app>     version file of an app with its own updater (fixed list:
-#                             pihole = /etc/pihole/versions)
+#   app-info <vmid> <app>     version of an app with its own updater (fixed list:
+#                             pihole = /etc/pihole/versions, wgdashboard = DashboardConfig.py)
 #   app-update <vmid>         community-scripts "update" in silent mode (PHS_SILENT=1), LXC only
 #                             exit 75 = needs interactive mode, 113 = under-provisioned,
 #                             114 = /boot storage low
@@ -59,7 +59,7 @@
 set -euo pipefail
 
 # bump when verbs are added or changed; LUM checks it and asks for a host update
-WRAPPER_VERSION=13
+WRAPPER_VERSION=14
 WRAPPER_PATH=/usr/local/bin/lxc-update-wrapper
 # guests with this Proxmox tag are off limits for LUM (every verb except list/version)
 EXCLUDE_TAG="no-lum"
@@ -342,6 +342,9 @@ case "$VERB" in
     require_vmid; require_running
     case "${ARGS[2]:-}" in
       pihole) in_guest 60 'cat /etc/pihole/versions 2>/dev/null; true' ;;
+      wgdashboard) in_guest 60 'f=/etc/wgdashboard/src/modules/DashboardConfig.py
+        [ -f "$f" ] && grep -m1 DashboardVersion "$f" | grep -oE "[0-9]+(\.[0-9]+)+" | head -n1 | sed "s/^/version=/"
+        true' ;;
       *) die "unknown app for app-info" ;;
     esac
     ;;
