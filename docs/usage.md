@@ -148,8 +148,10 @@ e.g. `pi-hole/FTL`), otherwise the Core version.
 **WireGuard with WGDashboard:** the `wireguard` container runs WireGuard (updated with the
 OS packages, in the **OS updates** column) and may also run WGDashboard, which updates
 itself. When LUM finds WGDashboard it shows its version in the **App** column and compares
-it with the GitHub releases. The version is the **running** one (the same WGDashboard shows
-under *Current Version*), read from `wg-dashboard.ini`; WGDashboard's own `update` pulls the
+it with the GitHub releases. It appears in the **App** column as *WGDashboard* with an
+**add-on** tag (the guest is still the `wireguard` container; WireGuard's own updates stay
+in the **OS updates** column). The version is the **running** one (the same WGDashboard
+shows under *Current Version*), read from `wg-dashboard.ini`; WGDashboard's own `update` pulls the
 new files but does not restart the service, so LUM's **App update** runs `wgd.sh update`
 **and restarts** it, so the new version actually takes effect. A WireGuard container without
 WGDashboard shows *updated with the OS packages* as before.

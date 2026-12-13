@@ -97,14 +97,16 @@ function appCell(c) {
     ? `<a class="tag repo" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(c.app_repo)}">${esc(c.app_repo)}</a>`
     : `<span class="tag repo">${esc(c.app_repo)}</span>`;
   const held = c.app_note ? ` <span class="tag" title="${esc(c.app_note)}">${te("app.held_back")}</span>` : "";
-  if (!c.app_installed || !c.app_latest) return `${name}${held}<br>${repo}`;
+  // apps that ride in another script's container (WGDashboard in the wireguard container)
+  const addon = kind === "wgdashboard" ? ` <span class="tag" title="${te("app.addon_title")}">${te("app.addon")}</span>` : "";
+  if (!c.app_installed || !c.app_latest) return `${name}${addon}${held}<br>${repo}`;
   const badge = c.app_update
     ? `<span class="badge warn">${esc(c.app_installed)} → ${esc(c.app_latest)}</span>`
     : `<span class="badge ok">${esc(c.app_installed)}</span>`;
   const ahead = c.app_ahead
     ? ` <span class="tag" title="${te("app.prerelease_title", { installed: c.app_installed, latest: c.app_latest })}">${te("app.prerelease")}</span>`
     : "";
-  return `${name} ${badge}${held}${ahead}<br>${repo}`;
+  return `${name}${addon} ${badge}${held}${ahead}<br>${repo}`;
 }
 
 // the Proxmox host(s) themselves - shown only, LUM never updates or reboots them

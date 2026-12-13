@@ -146,6 +146,8 @@
   "app.source_builtin": "kein Update über das Skript",
   "app.source_builtin_title": "Das Community-Skript aktualisiert diese App nicht",
   "app.held_back": "zurückgehalten",
+  "app.addon": "Add-on",
+  "app.addon_title": "Vom WireGuard-Community-Skript installiert; WireGuard selbst kommt über die OS-Pakete",
   "app.prerelease": "Vorabversion",
   "app.prerelease_title": "Die installierte {installed} ist neuer als das letzte stabile Release {latest}",
   "app.up_to_date_title": "Kein App-Update gefunden – {version} ist die neueste Version",

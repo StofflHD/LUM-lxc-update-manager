@@ -474,14 +474,18 @@ async def release_notes(vmid: int):
     if not c:
         raise HTTPException(404, t("err.unknown_guest"))
     out = {"installed": c["app_installed"], "latest": c["app_latest"], "url": c["app_url"], "releases": [], "more": 0}
-    if not c["app_script"] or not c["app_update"]:
+    if not c["app_update"]:
         return out
-    src = await s.catalog.source(c["app_script"])
-    if not src:
-        return out
-    # bundled apps (Pi-hole's Core/Web/FTL, WGDashboard): notes from the GitHub repo
+    # bundled apps (Pi-hole's Core/Web/FTL, WGDashboard): notes from the GitHub repo,
+    # not from the container's community script
     if c["app_kind"] in ("pihole", "wgdashboard") and c["app_repo"]:
         src = AppSource("github", repo=c["app_repo"])
+    else:
+        if not c["app_script"]:
+            return out
+        src = await s.catalog.source(c["app_script"])
+        if not src:
+            return out
     try:
         notes = await s.catalog.release_notes(src, c["app_installed"], c["app_latest"])
     except Exception as err:  # rate limit, network: the update itself still works

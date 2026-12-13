@@ -10,6 +10,13 @@ Update an installation with `update` inside the LUM container. When an entry say
 **host script**, also run the installer on the Proxmox host:
 `bash <(curl -fsSL https://raw.githubusercontent.com/StofflHD/LUM-lxc-update-manager/main/install.sh) --update`
 
+## [0.33.2] – 2026-12-13
+
+### Fixed
+- WGDashboard was shown with the container's script name (*wireguard*) in the **App**
+  column. It now shows as *WGDashboard* with an **add-on** tag (it is installed by the
+  WireGuard community script; WireGuard's own updates stay in the **OS updates** column).
+
 ## [0.33.1] – 2026-12-13
 
 **Host script** (version 15) – run the installer with `--update` on the Proxmox host.
@@ -859,7 +866,8 @@ First release.
 - Login with a scrypt-hashed password, signed session cookies and rate limiting.
 - Easy installer for the Proxmox host, installs straight from GitHub.
 
-[0.33.1]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/3469e14...main
+[0.33.2]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/3fc5f19...main
+[0.33.1]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/3469e14...3fc5f19
 [0.33.0]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/52f96ba...3469e14
 [0.32.1]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/8dae037...52f96ba
 [0.32.0]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/ae6ec37...8dae037

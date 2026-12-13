@@ -600,7 +600,8 @@ class UpdateService:
         if not installed:
             return False  # WireGuard only, no WGDashboard
         latest = await self.catalog.latest(AppSource("github", repo=WGDASHBOARD_REPO))
-        self.db.set_app_result(vmid, script, WGDASHBOARD_REPO, installed, latest, "wgdashboard",
+        # "WGDashboard" as the shown name, not the container's script name ("wireguard")
+        self.db.set_app_result(vmid, "WGDashboard", WGDASHBOARD_REPO, installed, latest, "wgdashboard",
                                f"https://github.com/{WGDASHBOARD_REPO}/releases")
         return True
 
