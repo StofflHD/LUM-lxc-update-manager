@@ -152,8 +152,10 @@ class HostClient:
     def upgrade(self, vmid: int, cleanup: bool = True) -> AsyncIterator[str]:
         return self._stream("upgrade", vmid, "clean" if cleanup else "keep")
 
-    def app_update(self, vmid: int) -> AsyncIterator[str]:
-        return self._stream("app-update", vmid)
+    def app_update(self, vmid: int, target: str = "") -> AsyncIterator[str]:
+        # target "" runs the community-scripts updater; a name (e.g. wgdashboard) runs
+        # that app's own updater
+        return self._stream("app-update", vmid, target) if target else self._stream("app-update", vmid)
 
     def snapshot(self, vmid: int, name: str) -> AsyncIterator[str]:
         return self._stream("snapshot", vmid, name)

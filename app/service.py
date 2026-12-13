@@ -689,8 +689,12 @@ class UpdateService:
         else:
             job.emit("### No backup (turned off for this update)")
 
-        job.emit("### OS update" if job.kind == "os" else "### App update (PHS_SILENT=1)")
-        stream = self.host.upgrade(job.vmid, job.cleanup) if job.kind == "os" else self.host.app_update(job.vmid)
+        # WGDashboard has its own updater (and needs a restart after it); every other
+        # community-script app uses the shared PHS_SILENT updater
+        app_target = "wgdashboard" if (self.db.container(job.vmid) or {}).get("app_kind") == "wgdashboard" else ""
+        job.emit("### OS update" if job.kind == "os"
+                 else "### App update (WGDashboard)" if app_target else "### App update (PHS_SILENT=1)")
+        stream = self.host.upgrade(job.vmid, job.cleanup) if job.kind == "os" else self.host.app_update(job.vmid, app_target)
         no_update = None
         async for line in stream:
             job.emit(line)

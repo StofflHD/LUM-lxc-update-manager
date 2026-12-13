@@ -185,7 +185,7 @@ PIHOLE_PARTS = (("Core", "pi-hole/pi-hole", "CORE_VERSION"),
 
 # WGDashboard rides in the "wireguard" container with its own updater (./wgd.sh update);
 # its installed version is in DashboardConfig.py, releases on GitHub
-WGDASHBOARD_REPO = "donaldzou/WGDashboard"
+WGDASHBOARD_REPO = "WGDashboard/WGDashboard"
 
 
 def parse_script(text: str, script: str) -> AppSource:

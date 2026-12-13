@@ -139,7 +139,7 @@ script itself checks:
 | no check, `pip install … --upgrade` | PyPI | `pip show` in the container |
 | no check, `npm … -g` | npm registry | `npm ls -g` in the container |
 | `pihole -up` (Pi-hole updates itself) | GitHub releases of Pi-hole Core, Web and FTL | `/etc/pihole/versions` in the container (host script 13) |
-| `wgd.sh update` (WGDashboard in a WireGuard container) | GitHub releases of `donaldzou/WGDashboard` | `DashboardConfig.py` in the container (host script 14) |
+| `wgd.sh update` (WGDashboard in a WireGuard container) | GitHub releases of `WGDashboard/WGDashboard` | the running version from `wg-dashboard.ini` (host script 15) |
 
 **Pi-hole** has three parts with releases of their own; `pihole -up` updates all of them.
 LUM shows the first part that has a newer release (link and release notes of that part,
@@ -148,9 +148,11 @@ e.g. `pi-hole/FTL`), otherwise the Core version.
 **WireGuard with WGDashboard:** the `wireguard` container runs WireGuard (updated with the
 OS packages, in the **OS updates** column) and may also run WGDashboard, which updates
 itself. When LUM finds WGDashboard it shows its version in the **App** column and compares
-it with the GitHub releases; the **App update** runs the community script, which updates
-WGDashboard (and the OS packages). A WireGuard container without WGDashboard shows
-*updated with the OS packages* as before.
+it with the GitHub releases. The version is the **running** one (the same WGDashboard shows
+under *Current Version*), read from `wg-dashboard.ini`; WGDashboard's own `update` pulls the
+new files but does not restart the service, so LUM's **App update** runs `wgd.sh update`
+**and restarts** it, so the new version actually takes effect. A WireGuard container without
+WGDashboard shows *updated with the OS packages* as before.
 
 Like the community scripts LUM takes the *highest* stable release (no drafts or
 pre-releases, only tags with the script's prefix, if any). When a script **pins** a

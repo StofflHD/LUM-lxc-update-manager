@@ -10,6 +10,21 @@ Update an installation with `update` inside the LUM container. When an entry say
 **host script**, also run the installer on the Proxmox host:
 `bash <(curl -fsSL https://raw.githubusercontent.com/StofflHD/LUM-lxc-update-manager/main/install.sh) --update`
 
+## [0.33.1] – 2026-12-13
+
+**Host script** (version 15) – run the installer with `--update` on the Proxmox host.
+
+### Fixed
+- **WGDashboard** showed as up to date when it was not: LUM read the version from the
+  source file `DashboardConfig.py`, which already carries the new version after the files
+  are pulled but before the service restarts. LUM now reads the **running** version from
+  `wg-dashboard.ini` (the one WGDashboard shows under *Current Version*), so the update is
+  seen until the service really runs the new release.
+- WGDashboard's own `update` pulls the new files but does not restart the service, so the
+  old version kept running after an **App update**. LUM now runs `wgd.sh update` **and
+  restarts** WGDashboard. Its releases are read from `WGDashboard/WGDashboard` (the repo
+  wgd.sh itself uses).
+
 ## [0.33.0] – 2026-12-13
 
 **Host script** (version 14) – run the installer with `--update` on the Proxmox host (in
@@ -844,7 +859,8 @@ First release.
 - Login with a scrypt-hashed password, signed session cookies and rate limiting.
 - Easy installer for the Proxmox host, installs straight from GitHub.
 
-[0.33.0]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/52f96ba...main
+[0.33.1]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/3469e14...main
+[0.33.0]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/52f96ba...3469e14
 [0.32.1]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/8dae037...52f96ba
 [0.32.0]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/ae6ec37...8dae037
 [0.31.1]: https://github.com/StofflHD/LUM-lxc-update-manager/compare/c211999...ae6ec37

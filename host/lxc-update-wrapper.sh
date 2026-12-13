@@ -59,7 +59,7 @@
 set -euo pipefail
 
 # bump when verbs are added or changed; LUM checks it and asks for a host update
-WRAPPER_VERSION=14
+WRAPPER_VERSION=15
 WRAPPER_PATH=/usr/local/bin/lxc-update-wrapper
 # guests with this Proxmox tag are off limits for LUM (every verb except list/version)
 EXCLUDE_TAG="no-lum"
@@ -342,8 +342,15 @@ case "$VERB" in
     require_vmid; require_running
     case "${ARGS[2]:-}" in
       pihole) in_guest 60 'cat /etc/pihole/versions 2>/dev/null; true' ;;
-      wgdashboard) in_guest 60 'f=/etc/wgdashboard/src/modules/DashboardConfig.py
-        [ -f "$f" ] && grep -m1 DashboardVersion "$f" | grep -oE "[0-9]+(\.[0-9]+)+" | head -n1 | sed "s/^/version=/"
+      wgdashboard) in_guest 60 '
+        # the running version (what the dashboard shows): [Server] version in wg-dashboard.ini.
+        # The source file DashboardConfig.py may already be on a newer version that only
+        # takes effect after a restart, so the ini is the one to compare.
+        ini=$(find /etc/wgdashboard -maxdepth 3 -name wg-dashboard.ini 2>/dev/null | head -n1)
+        v=""
+        [ -n "$ini" ] && v=$(sed -n "/^\[Server\]/,/^\[/{s/^version[[:space:]]*=[[:space:]]*//p}" "$ini" | head -n1)
+        [ -z "$v" ] && v=$(grep -m1 DashboardVersion /etc/wgdashboard/src/modules/DashboardConfig.py 2>/dev/null)
+        echo "$v" | grep -oE "[0-9]+(\.[0-9]+)+" | head -n1 | sed "s/^/version=/"
         true' ;;
       *) die "unknown app for app-info" ;;
     esac
@@ -399,12 +406,21 @@ case "$VERB" in
     ;;
 
   app-update)
-    # PHS_SILENT=1 is the official unattended mode, the same call
-    # community-scripts' own update-apps.sh makes. stdin from /dev/null so no
-    # prompt can block a run nobody is watching.
     require_vmid; require_running
     [[ $TOOL == pct ]] || die "app updates are only supported for LXC containers"
-    pct exec "$VMID" -- "${guest_env[@]}" sh -c '[ -x /usr/bin/update ] || { echo "no community-scripts update command"; exit 4; }; export PHS_SILENT=1; update' </dev/null 2>&1
+    case "${ARGS[2]:-}" in
+      wgdashboard)
+        # WGDashboard's own updater. Its "update" pulls the new release but does not
+        # restart the service, so the old version keeps running - restart afterwards.
+        pct exec "$VMID" -- "${guest_env[@]}" sh -c 'cd /etc/wgdashboard/src 2>/dev/null || { echo "WGDashboard not found"; exit 4; }
+          echo y | ./wgd.sh update -y && ./wgd.sh restart' </dev/null 2>&1 ;;
+      "")
+        # PHS_SILENT=1 is the official unattended mode, the same call community-scripts'
+        # own update-apps.sh makes. stdin from /dev/null so no prompt can block a run
+        # nobody is watching.
+        pct exec "$VMID" -- "${guest_env[@]}" sh -c '[ -x /usr/bin/update ] || { echo "no community-scripts update command"; exit 4; }; export PHS_SILENT=1; update' </dev/null 2>&1 ;;
+      *) die "unknown app for app-update" ;;
+    esac
     ;;
 
   restart-needed)
